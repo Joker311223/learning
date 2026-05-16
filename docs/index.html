@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin 学习项目</title>
+  <style>
+    :root {
+      --primary: #7F52FF;
+      --primary-dark: #5B3FBF;
+      --bg: #0D1117;
+      --surface: #161B22;
+      --surface2: #21262D;
+      --border: #30363D;
+      --text: #E6EDF3;
+      --text-muted: #8B949E;
+      --green: #3FB950;
+      --orange: #F0883E;
+      --blue: #58A6FF;
+      --red: #FF7B72;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Nav */
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-size: 1.2rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { text-align: center; padding: 5rem 2rem 4rem; background: linear-gradient(135deg, #0D1117 0%, #1a0a3e 50%, #0D1117 100%); }
+    .hero-badge { display: inline-block; background: rgba(127,82,255,0.15); border: 1px solid rgba(127,82,255,0.4); color: var(--primary); padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: 0.7rem 1.8rem; border-radius: 8px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: all 0.2s; cursor: pointer; border: none; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Section */
+    section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .section-sub { color: var(--text-muted); margin-bottom: 2.5rem; }
+
+    /* Topics Grid */
+    .topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .topic-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: border-color 0.2s, transform 0.2s; }
+    .topic-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .topic-emoji { font-size: 2rem; margin-bottom: 0.8rem; }
+    .topic-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .topic-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .topic-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag { background: rgba(127,82,255,0.1); color: var(--primary); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; }
+
+    /* Code Block */
+    .code-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+    .code-header { background: var(--surface2); padding: 0.8rem 1.2rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); }
+    .code-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .code-dot.red { background: #FF5F57; }
+    .code-dot.yellow { background: #FFBD2E; }
+    .code-dot.green { background: #28CA41; }
+    .code-filename { color: var(--text-muted); font-size: 0.85rem; margin-left: 0.5rem; }
+    .code-body { padding: 1.5rem; overflow-x: auto; }
+    pre { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.85rem; line-height: 1.7; }
+    .kw { color: #FF7B72; }
+    .fn { color: #D2A8FF; }
+    .str { color: #A5D6FF; }
+    .cm { color: #8B949E; font-style: italic; }
+    .num { color: #79C0FF; }
+    .type { color: #FFA657; }
+
+    /* Architecture */
+    .arch-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; font-family: monospace; font-size: 0.85rem; line-height: 2; color: var(--text-muted); }
+    .arch-diagram .highlight { color: var(--primary); }
+    .arch-diagram .green { color: var(--green); }
+    .arch-diagram .blue { color: var(--blue); }
+    .arch-diagram .orange { color: var(--orange); }
+
+    /* API Table */
+    .api-table { width: 100%; border-collapse: collapse; }
+    .api-table th { background: var(--surface2); padding: 0.8rem 1rem; text-align: left; font-size: 0.85rem; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .api-table td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .api-table tr:last-child td { border-bottom: none; }
+    .method { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; font-family: monospace; }
+    .get { background: rgba(63,185,80,0.15); color: var(--green); }
+    .post { background: rgba(88,166,255,0.15); color: var(--blue); }
+    .put { background: rgba(240,136,62,0.15); color: var(--orange); }
+    .delete { background: rgba(255,123,114,0.15); color: var(--red); }
+
+    /* Quick Start */
+    .steps { display: grid; gap: 1rem; }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .step-num { background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; flex-shrink: 0; }
+    .step-content h4 { margin-bottom: 0.3rem; }
+    .step-content code { background: var(--surface2); padding: 0.2rem 0.5rem; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: var(--blue); }
+
+    /* Footer */
+    footer { background: var(--surface); border-top: 1px solid var(--border); text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem; }
+    footer a { color: var(--primary); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding: 3rem 1rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#">🎯 Kotlin 学习</a>
+  <div class="nav-links">
+    <a href="#topics">学习主题</a>
+    <a href="#code">代码示例</a>
+    <a href="#api">API</a>
+    <a href="#quickstart">快速开始</a>
+    <a href="https://github.com/Joker311223/learning" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Kotlin Multiplatform · Android · iOS · Desktop</div>
+  <h1>掌握 <span>Kotlin</span> 核心特性</h1>
+  <p>通过一个完整的 KMP 全栈项目，系统学习高阶函数、扩展函数、委托属性、泛型、密封类、数据类</p>
+  <div class="hero-btns">
+    <a href="#quickstart" class="btn btn-primary">🚀 快速开始</a>
+    <a href="https://github.com/Joker311223/learning" class="btn btn-outline" target="_blank">⭐ GitHub</a>
+  </div>
+</div>
+
+<section id="topics">
+  <div class="section-title">📚 学习主题</div>
+  <div class="section-sub">六大 Kotlin 核心特性，从基础到进阶</div>
+  <div class="topics-grid">
+    <div class="topic-card">
+      <div class="topic-emoji">🚀</div>
+      <div class="topic-title">高阶函数</div>
+      <div class="topic-desc">函数作为一等公民，可以作为参数传递或作为返回值。掌握函数式编程思想。</div>
+      <div class="topic-tags">
+        <span class="tag">map/filter/reduce</span>
+        <span class="tag">Lambda</span>
+        <span class="tag">函数引用 ::</span>
+        <span class="tag">inline</span>
+      </div>
+    </div>
+    <div class="topic-card">
+      <div class="topic-emoji">🔧</div>
+      <div class="topic-title">扩展函数</div>
+      <div class="topic-desc">为已有类添加新方法，无需继承。让代码更简洁、更具表达力。</div>
+      <div class="topic-tags">
+        <span class="tag">接收者类型</span>
+        <span class="tag">扩展属性</span>
+        <span class="tag">可空扩展</span>
+        <span class="tag">泛型扩展</span>
+      </div>
+    </div>
+    <div class="topic-card">
+      <div class="topic-emoji">🎭</div>
+      <div class="topic-title">委托属性</div>
+      <div class="topic-desc">使用 by 关键字将属性的 get/set 委托给其他对象，实现懒加载、可观察等模式。</div>
+      <div class="topic-tags">
+        <span class="tag">lazy 懒加载</span>
+        <span class="tag">observable</span>
+        <span class="tag">vetoable</span>
+        <span class="tag">自定义委托</span>
+      </div>
+    </div>
+    <div class="topic-card">
+      <div class="topic-emoji">🧬</div>
+      <div class="topic-title">泛型</div>
+      <div class="topic-desc">类型参数化，提高代码复用性和类型安全。理解型变是 Kotlin 泛型的精髓。</div>
+      <div class="topic-tags">
+        <span class="tag">泛型类/函数</span>
+        <span class="tag">协变 out</span>
+        <span class="tag">逆变 in</span>
+        <span class="tag">reified</span>
+      </div>
+    </div>
+    <div class="topic-card">
+      <div class="topic-emoji">🔒</div>
+      <div class="topic-title">密封类</div>
+      <div class="topic-desc">限制继承层次，配合 when 实现穷举匹配。是 UI 状态建模的最佳实践。</div>
+      <div class="topic-tags">
+        <span class="tag">sealed class</span>
+        <span class="tag">sealed interface</span>
+        <span class="tag">when 穷举</span>
+        <span class="tag">UI 状态</span>
+      </div>
+    </div>
+    <div class="topic-card">
+      <div class="topic-emoji">📦</div>
+      <div class="topic-title">数据类</div>
+      <div class="topic-desc">自动生成 equals/hashCode/toString/copy 的特殊类，是 Kotlin 不可变数据的基石。</div>
+      <div class="topic-tags">
+        <span class="tag">copy() 更新</span>
+        <span class="tag">解构声明</span>
+        <span class="tag">componentN</span>
+        <span class="tag">data object</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="code" style="background: var(--surface); max-width: 100%; padding: 4rem 0;">
+  <div style="max-width: 1100px; margin: 0 auto; padding: 0 2rem;">
+    <div class="section-title">💻 代码示例</div>
+    <div class="section-sub">真实项目中的 Kotlin 特性应用</div>
+
+    <div class="code-section">
+      <div class="code-header">
+        <div class="code-dot red"></div>
+        <div class="code-dot yellow"></div>
+        <div class="code-dot green"></div>
+        <span class="code-filename">sealed/UiState.kt — 密封类 + 泛型</span>
+      </div>
+      <div class="code-body">
+<pre><span class="cm">// 密封类：限制继承层次，配合 when 穷举所有状态</span>
+<span class="kw">sealed class</span> <span class="type">UiState</span>&lt;<span class="kw">out</span> <span class="type">T</span>&gt; {
+    <span class="kw">data object</span> <span class="type">Idle</span>    : <span class="type">UiState</span>&lt;<span class="type">Nothing</span>&gt;()
+    <span class="kw">data object</span> <span class="type">Loading</span> : <span class="type">UiState</span>&lt;<span class="type">Nothing</span>&gt;()
+    <span class="kw">data class</span>  <span class="type">Success</span>&lt;<span class="type">T</span>&gt;(<span class="kw">val</span> data: <span class="type">T</span>) : <span class="type">UiState</span>&lt;<span class="type">T</span>&gt;()
+    <span class="kw">data class</span>  <span class="type">Error</span>(<span class="kw">val</span> message: <span class="type">String</span>) : <span class="type">UiState</span>&lt;<span class="type">Nothing</span>&gt;()
+    <span class="kw">data class</span>  <span class="type">Empty</span>(<span class="kw">val</span> hint: <span class="type">String</span> = <span class="str">"暂无数据"</span>) : <span class="type">UiState</span>&lt;<span class="type">Nothing</span>&gt;()
+}
+
+<span class="cm">// when 穷举：无需 else，编译器检查完整性</span>
+<span class="kw">fun</span> &lt;<span class="type">T</span>&gt; <span class="fn">render</span>(state: <span class="type">UiState</span>&lt;<span class="type">T</span>&gt;) = <span class="kw">when</span> (state) {
+    <span class="kw">is</span> <span class="type">UiState.Idle</span>    -&gt; <span class="fn">showIdle</span>()
+    <span class="kw">is</span> <span class="type">UiState.Loading</span> -&gt; <span class="fn">showSpinner</span>()
+    <span class="kw">is</span> <span class="type">UiState.Success</span> -&gt; <span class="fn">showData</span>(state.data)
+    <span class="kw">is</span> <span class="type">UiState.Error</span>   -&gt; <span class="fn">showError</span>(state.message)
+    <span class="kw">is</span> <span class="type">UiState.Empty</span>   -&gt; <span class="fn">showEmpty</span>(state.hint)
+}</pre>
+      </div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-header">
+        <div class="code-dot red"></div>
+        <div class="code-dot yellow"></div>
+        <div class="code-dot green"></div>
+        <span class="code-filename">delegate/DelegateProperties.kt — 委托属性</span>
+      </div>
+      <div class="code-body">
+<pre><span class="kw">class</span> <span class="type">LearningSession</span> {
+    <span class="cm">// lazy：第一次访问时才初始化</span>
+    <span class="kw">val</span> sampleNotes <span class="kw">by</span> <span class="fn">lazy</span> {
+        println(<span class="str">"📚 加载示例笔记..."</span>)
+        listOf(<span class="str">"高阶函数"</span>, <span class="str">"扩展函数"</span>, <span class="str">"委托属性"</span>)
+    }
+
+    <span class="cm">// observable：每次变化时触发回调</span>
+    <span class="kw">var</span> progress: <span class="type">Int</span> <span class="kw">by</span> Delegates.<span class="fn">observable</span>(<span class="num">0</span>) { _, old, new -&gt;
+        println(<span class="str">"📊 进度：$old% → $new%"</span>)
+    }
+
+    <span class="cm">// vetoable：赋值前验证，返回 false 则拒绝</span>
+    <span class="kw">var</span> chapter: <span class="type">Int</span> <span class="kw">by</span> Delegates.<span class="fn">vetoable</span>(<span class="num">1</span>) { _, old, new -&gt;
+        (new &gt;= old).<span class="fn">also</span> { <span class="kw">if</span> (!it) println(<span class="str">"❌ 不能回退章节"</span>) }
+    }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="section-title">🔌 API 接口</div>
+  <div class="section-sub">RESTful API，基地址：http://localhost:8080</div>
+  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>方法</th>
+          <th>路径</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/notes</code></td><td>获取所有笔记（按置顶+时间排序）</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/notes/{id}</code></td><td>获取单条笔记</td></tr>
+        <tr><td><span class="method post">POST</span></td><td><code>/api/notes</code></td><td>创建笔记</td></tr>
+        <tr><td><span class="method put">PUT</span></td><td><code>/api/notes/{id}</code></td><td>更新笔记</td></tr>
+        <tr><td><span class="method delete">DELETE</span></td><td><code>/api/notes/{id}</code></td><td>删除笔记（逻辑删除）</td></tr>
+        <tr><td><span class="method post">POST</span></td><td><code>/api/notes/{id}/toggle-pin</code></td><td>切换置顶状态</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/notes/search?keyword=</code></td><td>搜索笔记（标题+内容）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quickstart" style="background: var(--surface); max-width: 100%; padding: 4rem 0;">
+  <div style="max-width: 1100px; margin: 0 auto; padding: 0 2rem;">
+    <div class="section-title">⚡ 快速开始</div>
+    <div class="section-sub">三步启动项目</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>克隆仓库</h4>
+          <p style="color: var(--text-muted); margin-top: 0.3rem;"><code>git clone git@github.com:Joker311223/learning.git && cd learning</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>启动后端（Spring Boot + H2，无需安装数据库）</h4>
+          <p style="color: var(--text-muted); margin-top: 0.3rem;"><code>cd backend && ./mvnw spring-boot:run</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>启动前端 Desktop</h4>
+          <p style="color: var(--text-muted); margin-top: 0.3rem;"><code>cd frontend && ./gradlew :composeApp:run</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🎯 Kotlin 学习项目 · 
+    <a href="https://github.com/Joker311223/learning" target="_blank">GitHub</a> · 
+    Built with Kotlin Multiplatform & Spring Boot
+  </p>
+</footer>
+
+</body>
+</html>
